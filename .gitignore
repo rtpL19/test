@@ -1,0 +1,15 @@
+.env
+.env.*
+*.secret
+secrets.sh
+*.log
+*.cache
+/tmp/
+/state/
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes

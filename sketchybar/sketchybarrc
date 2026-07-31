@@ -1,0 +1,75 @@
+#!/bin/bash
+
+# Directories
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+ITEM_DIR="$CONFIG_DIR/items"
+
+# Load styles, icons, and colors
+# Note: globalstyles.sh already sources icons.sh and colors.sh
+source "$CONFIG_DIR/globalstyles.sh"
+
+##### Bar Appearance #####
+# Apply the bar array defined in globalstyles.sh
+sketchybar --bar "${bar[@]}"
+sketchybar --bar sticky=on
+
+##### Changing Defaults #####
+# Apply item defaults defined in globalstyles.sh
+sketchybar --default "${item_defaults[@]}"
+
+##### Left Items #####
+sketchybar --add item empty_spacer left \
+        --set background.padding_left=15
+source "$ITEM_DIR/apple.sh"
+
+sketchybar --add event aerospace_workspace_change
+
+for sid in $(aerospace list-workspaces --all); do
+    sketchybar --add item space.$sid left \
+        --subscribe space.$sid aerospace_workspace_change \
+        --set space.$sid \
+            icon="$sid" \
+            label.font="sketchybar-app-font:Regular:10.0" \
+            click_script="aerospace workspace $sid" \
+            script="$CONFIG_DIR/plugins/aerospace.sh $sid" \
+            background.padding_right=15
+done
+# Apply bracket_defaults from globalstyles.sh to the workspace bracket
+sketchybar --add bracket spaces '/space\..*/' logo\
+           --set spaces "${bracket_defaults[@]}" 
+
+sketchybar --add item front_app left \
+           --set front_app script="$PLUGIN_DIR/front_app.sh" \
+           --subscribe front_app front_app_switched
+
+
+source "$ITEM_DIR/music.sh" e
+source "$ITEM_DIR/things3.sh" 
+
+sketchybar --add item clock right \
+           --set clock icon.padding_left=10 label.padding_right=10 update_freq=10 icon.font="Hack Nerd Font:Bold:15.0" icon= background.color=0x55ff883d label.color=0xffff883d icon.color=0xffff883d script="$PLUGIN_DIR/clock.sh" \
+           --add item volume right \
+           --set volume background.color=0x5530cad2 icon.padding_left=10 label.padding_right=10 label.color=0xff30cad2 icon.color=0xff30cad2 icon.font="Hack Nerd Font:Bold:15.0" script="$PLUGIN_DIR/volume.sh" \
+           --subscribe volume volume_change \
+           --add item battery right \
+           --set battery icon.font="Hack Nerd Font:Bold:15.0" icon.padding_left=10 label.padding_right=10 update_freq=120 background.color=0x55fbb648 label.color=0xfffbb648 icon.color=0xfffbb648 script="$PLUGIN_DIR/battery.sh" \
+           --subscribe battery system_woke power_source_change 
+
+# Register a custom event so the click action can trigger an immediate refresh
+sketchybar --add event update_tomito
+
+sketchybar --add item tomito right \
+           --set tomito \
+                 update_freq=2 \
+                 icon.font="SF Pro:Bold:15.0" \
+                 label.font="SF Pro:Bold:15.0" \
+                 icon.padding_left=10 \
+                 icon.padding_right=3 \
+                 label.padding_right=10 \
+                 script="$PLUGIN_DIR/tomito.sh" \
+                 click_script="$PLUGIN_DIR/tomito.sh"
+sketchybar --subscribe tomito update_tomito mouse.clicked
+
+
+##### Force initial update #####
+sketchybar --update
